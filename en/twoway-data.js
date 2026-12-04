@@ -1,13 +1,13 @@
 const twoWayData = {
   "electric": [
     {
-      "name": "35. Nouvelle Blackout (flame-retardant)",
+      "name": "35. Nouvelle Blackout (FR)",
       "front": 7.05,
       "back": 7.79,
       "thickness": 0.27
     },
     {
-      "name": "36. Excel Blackout (flame-retardant)",
+      "name": "36. Excel Blackout (FR)",
       "front": 6.79,
       "back": 7.51,
       "thickness": 0.28
@@ -49,19 +49,19 @@ const twoWayData = {
       "thickness": 0.34
     },
     {
-      "name": "32. Salt Lake Blackout (flame-retardant)",
+      "name": "32. Salt Lake Blackout (FR)",
       "front": 5.44,
       "back": 6.01,
       "thickness": 0.35
     },
     {
-      "name": "42. Ladena (flame-retardant)",
+      "name": "42. Ladena (FR)",
       "front": 5.44,
       "back": 6.01,
       "thickness": 0.35
     },
     {
-      "name": "44. Pastel (flame-retardant)",
+      "name": "44. Pastel (FR)",
       "front": 5.44,
       "back": 6.01,
       "thickness": 0.35
@@ -91,13 +91,13 @@ const twoWayData = {
       "thickness": 0.35
     },
     {
-      "name": "43. Cindy (flame-retardant)",
+      "name": "43. Cindy (FR)",
       "front": 5.14,
       "back": 5.69,
       "thickness": 0.37
     },
     {
-      "name": "◎ Sunflat flame-retardant",
+      "name": "◎ Sunflat FR",
       "front": 5.0,
       "back": 5.54,
       "thickness": 0.38
@@ -127,7 +127,7 @@ const twoWayData = {
       "thickness": 0.4
     },
     {
-      "name": "33. VGR Blackout (flame-retardant)",
+      "name": "33. VGR Blackout (FR)",
       "front": 4.64,
       "back": 5.13,
       "thickness": 0.41
@@ -163,7 +163,7 @@ const twoWayData = {
       "thickness": 0.47
     },
     {
-      "name": "41. Grand (flame-retardant)",
+      "name": "41. Grand (FR)",
       "front": 3.96,
       "back": 4.38,
       "thickness": 0.48
@@ -187,13 +187,13 @@ const twoWayData = {
       "thickness": 0.5
     },
     {
-      "name": "40. Capri (flame-retardant/non-flame-retardant)",
+      "name": "40. Capri (FR/non-FR)",
       "front": 3.81,
       "back": 4.2,
       "thickness": 0.5
     },
     {
-      "name": "39. Eco Screen flame-retardant",
+      "name": "39. Eco Screen FR",
       "front": 3.59,
       "back": 3.97,
       "thickness": 0.53
@@ -205,19 +205,19 @@ const twoWayData = {
       "thickness": 0.56
     },
     {
-      "name": "26. Sunscreen 3N3% Metal (flame-retardant)",
+      "name": "26. Sunscreen 3N3% Metal (FR)",
       "front": 3.34,
       "back": 3.69,
       "thickness": 0.57
     },
     {
-      "name": "28. Sunscreen 3N3% (flame-retardant)",
+      "name": "28. Sunscreen 3N3% (FR)",
       "front": 3.34,
       "back": 3.69,
       "thickness": 0.57
     },
     {
-      "name": "30. Rex (flame-retardant)",
+      "name": "30. Rex (FR)",
       "front": 3.28,
       "back": 3.63,
       "thickness": 0.58
@@ -241,31 +241,31 @@ const twoWayData = {
       "thickness": 0.61
     },
     {
-      "name": "34-1. Marina Foam Blackout (flame-retardant)",
+      "name": "34-1. Marina Foam Blackout (FR)",
       "front": 2.97,
       "back": 3.29,
       "thickness": 0.64
     },
     {
-      "name": "34-2. Marina Foam Blackout (non-flame-retardant)",
+      "name": "34-2. Marina Foam Blackout (non-FR)",
       "front": 2.97,
       "back": 3.29,
       "thickness": 0.64
     },
     {
-      "name": "25. Sunscreen 3N1% Metal (flame-retardant)",
+      "name": "25. Sunscreen 3N1% Metal (FR)",
       "front": 2.8,
       "back": 3.1,
       "thickness": 0.68
     },
     {
-      "name": "27. Sunscreen 3N1% (flame-retardant)",
+      "name": "27. Sunscreen 3N1% (FR)",
       "front": 2.8,
       "back": 3.1,
       "thickness": 0.68
     },
     {
-      "name": "31. Torino Blackout (flame-retardant)",
+      "name": "31. Torino Blackout (FR)",
       "front": 2.65,
       "back": 2.93,
       "thickness": 0.72
@@ -289,7 +289,7 @@ const twoWayData = {
       "thickness": 0.75
     },
     {
-      "name": "24. Sunscreen 4N3% (flame-retardant)",
+      "name": "24. Sunscreen 4N3% (FR)",
       "front": 2.47,
       "back": 2.73,
       "thickness": 0.77
@@ -301,13 +301,13 @@ const twoWayData = {
       "thickness": 0.78
     },
     {
-      "name": "29. Heim (flame-retardant)",
+      "name": "29. Heim (FR)",
       "front": 2.21,
       "back": 2.45,
       "thickness": 0.86
     },
     {
-      "name": "23. Sunscreen 4DP (1%)(flame-retardant)",
+      "name": "23. Sunscreen 4DP (1%)(FR)",
       "front": 1.9,
       "back": 2.11,
       "thickness": 1
@@ -315,13 +315,13 @@ const twoWayData = {
   ],
   "manual": [
     {
-      "name": "35. Nouvelle Blackout (flame-retardant)",
+      "name": "35. Nouvelle Blackout (FR)",
       "front": 9.05,
       "back": 9.79,
       "thickness": 0.27
     },
     {
-      "name": "36. Excel Blackout (flame-retardant)",
+      "name": "36. Excel Blackout (FR)",
       "front": 8.72,
       "back": 9.44,
       "thickness": 0.28
@@ -363,19 +363,19 @@ const twoWayData = {
       "thickness": 0.34
     },
     {
-      "name": "32. Salt Lake Blackout (flame-retardant)",
+      "name": "32. Salt Lake Blackout (FR)",
       "front": 6.98,
       "back": 7.55,
       "thickness": 0.35
     },
     {
-      "name": "42. Ladena (flame-retardant)",
+      "name": "42. Ladena (FR)",
       "front": 6.98,
       "back": 7.55,
       "thickness": 0.35
     },
     {
-      "name": "44. Pastel (flame-retardant)",
+      "name": "44. Pastel (FR)",
       "front": 6.98,
       "back": 7.55,
       "thickness": 0.35
@@ -405,13 +405,13 @@ const twoWayData = {
       "thickness": 0.35
     },
     {
-      "name": "43. Cindy (flame-retardant)",
+      "name": "43. Cindy (FR)",
       "front": 6.6,
       "back": 7.15,
       "thickness": 0.37
     },
     {
-      "name": "◎ Sunflat flame-retardant",
+      "name": "◎ Sunflat FR",
       "front": 6.43,
       "back": 6.96,
       "thickness": 0.38
@@ -441,7 +441,7 @@ const twoWayData = {
       "thickness": 0.4
     },
     {
-      "name": "33. VGR Blackout (flame-retardant)",
+      "name": "33. VGR Blackout (FR)",
       "front": 5.96,
       "back": 6.45,
       "thickness": 0.41
@@ -477,7 +477,7 @@ const twoWayData = {
       "thickness": 0.47
     },
     {
-      "name": "41. Grand (flame-retardant)",
+      "name": "41. Grand (FR)",
       "front": 5.09,
       "back": 5.51,
       "thickness": 0.48
@@ -501,13 +501,13 @@ const twoWayData = {
       "thickness": 0.5
     },
     {
-      "name": "40. Capri (flame-retardant/non-flame-retardant)",
+      "name": "40. Capri (FR/non-FR)",
       "front": 4.89,
       "back": 5.29,
       "thickness": 0.5
     },
     {
-      "name": "39. Eco Screen flame-retardant",
+      "name": "39. Eco Screen FR",
       "front": 4.61,
       "back": 4.99,
       "thickness": 0.53
@@ -519,19 +519,19 @@ const twoWayData = {
       "thickness": 0.56
     },
     {
-      "name": "26. Sunscreen 3N3% Metal (flame-retardant)",
+      "name": "26. Sunscreen 3N3% Metal (FR)",
       "front": 4.29,
       "back": 4.64,
       "thickness": 0.57
     },
     {
-      "name": "28. Sunscreen 3N3% (flame-retardant)",
+      "name": "28. Sunscreen 3N3% (FR)",
       "front": 4.29,
       "back": 4.64,
       "thickness": 0.57
     },
     {
-      "name": "30. Rex (flame-retardant)",
+      "name": "30. Rex (FR)",
       "front": 4.21,
       "back": 4.56,
       "thickness": 0.58
@@ -555,31 +555,31 @@ const twoWayData = {
       "thickness": 0.61
     },
     {
-      "name": "34-1. Marina Foam Blackout (flame-retardant)",
+      "name": "34-1. Marina Foam Blackout (FR)",
       "front": 3.82,
       "back": 4.13,
       "thickness": 0.64
     },
     {
-      "name": "34-2. Marina Foam Blackout (non-flame-retardant)",
+      "name": "34-2. Marina Foam Blackout (non-FR)",
       "front": 3.82,
       "back": 4.13,
       "thickness": 0.64
     },
     {
-      "name": "25. Sunscreen 3N1% Metal (flame-retardant)",
+      "name": "25. Sunscreen 3N1% Metal (FR)",
       "front": 3.59,
       "back": 3.89,
       "thickness": 0.68
     },
     {
-      "name": "27. Sunscreen 3N1% (flame-retardant)",
+      "name": "27. Sunscreen 3N1% (FR)",
       "front": 3.59,
       "back": 3.89,
       "thickness": 0.68
     },
     {
-      "name": "31. Torino Blackout (flame-retardant)",
+      "name": "31. Torino Blackout (FR)",
       "front": 3.39,
       "back": 3.67,
       "thickness": 0.72
@@ -603,7 +603,7 @@ const twoWayData = {
       "thickness": 0.75
     },
     {
-      "name": "24. Sunscreen 4N3% (flame-retardant)",
+      "name": "24. Sunscreen 4N3% (FR)",
       "front": 3.17,
       "back": 3.43,
       "thickness": 0.77
@@ -615,13 +615,13 @@ const twoWayData = {
       "thickness": 0.78
     },
     {
-      "name": "29. Heim (flame-retardant)",
+      "name": "29. Heim (FR)",
       "front": 2.84,
       "back": 3.07,
       "thickness": 0.86
     },
     {
-      "name": "23. Sunscreen 4DP (1%)(flame-retardant)",
+      "name": "23. Sunscreen 4DP (1%)(FR)",
       "front": 2.44,
       "back": 2.64,
       "thickness": 1
