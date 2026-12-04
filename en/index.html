@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D-Roll Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      --category-bg: #f4f4f4;
+      --category-soft: #fff;
+      --category-border: #e2e2e2;
+      --category-accent: #111;
+      --category-accent-strong: #111;
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, "Malgun Gothic", sans-serif;
+      background: var(--category-bg);
+      color: #111;
+      transition: background 0.2s ease;
+    }
+
+    body[data-category="double"] {
+      --category-bg: #f3f8ff;
+      --category-soft: #eef6ff;
+      --category-border: #c9def7;
+      --category-accent: #b7d4f6;
+      --category-accent-strong: #4278b0;
+    }
+
+    body[data-category="duo"] {
+      --category-bg: #f4fbf4;
+      --category-soft: #edf8ef;
+      --category-border: #c9e7cf;
+      --category-accent: #bfe5c8;
+      --category-accent-strong: #3f7c4d;
+    }
+
+    body[data-category="twoWay"] {
+      --category-bg: #fff8f2;
+      --category-soft: #fff1e8;
+      --category-border: #f2d2be;
+      --category-accent: #f6d2bc;
+      --category-accent-strong: #9a6547;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .sidebar,
+    .panel {
+      background: #fff;
+      border: 1px solid var(--category-border);
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      padding: 16px;
+      background: var(--category-soft);
+    }
+
+    .tree-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--category-accent-strong);
+    }
+
+    .language-links { margin-bottom: 18px; font-size: 14px; }
+    .language-links a { color: #333; }
+    .language-links [aria-current="page"] { font-weight: 700; }
+    .tree,
+    .tree ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tree-branch {
+      display: block;
+      margin-bottom: 8px;
+      padding-left: 14px;
+      color: #666;
+      font-size: 13px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .tree-branch::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 6px;
+      width: 6px;
+      height: 6px;
+      border-left: 2px solid var(--category-accent-strong);
+      border-bottom: 2px solid var(--category-accent-strong);
+      transform: rotate(-45deg);
+    }
+
+    .tree-node {
+      width: 100%;
+      height: 38px;
+      margin: 3px 0;
+      padding: 0 12px 0 22px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #333;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 17px;
+      width: 6px;
+      border-top: 1px solid #aaa;
+    }
+
+    .tree-node.active {
+      background: var(--category-accent);
+      color: #111;
+    }
+
+    .tree-node.active::before {
+      border-color: var(--category-accent-strong);
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .panel {
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 24px;
+      letter-spacing: 0;
+      color: var(--category-accent-strong);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .tube-select {
+      display: none;
+    }
+
+    body[data-category="duo"] .tube-fixed {
+      display: none;
+    }
+
+    body[data-category="duo"] .tube-select {
+      display: block;
+    }
+
+    .group-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-btn {
+      flex: 1;
+      min-height: 42px;
+      border: 1px solid #cfcfcf;
+      border-radius: 6px;
+      background: #f7f7f7;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .group-btn.active {
+      background: var(--category-accent);
+      color: #111;
+      border-color: var(--category-accent-strong);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--category-soft);
+    }
+
+    .status-green {
+      color: #137333;
+      font-weight: 700;
+      background: #e9f7ef;
+    }
+
+    .status-yellow {
+      color: #8a6d00;
+      font-weight: 700;
+      background: #fff7d6;
+    }
+
+    .status-red {
+      color: #c62828;
+      font-weight: 700;
+      background: #fdecec;
+    }
+
+    .range-note {
+      margin-top: 10px;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .maintenance-panel {
+      display: none;
+      min-height: 260px;
+      padding: 44px 20px;
+      text-align: center;
+      background: var(--category-soft);
+    }
+
+    .maintenance-title {
+      margin: 0 0 10px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .maintenance-message {
+      margin: 0;
+      color: #666;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .content.maintenance-mode .calculator-panel {
+      display: none;
+    }
+
+    .content.maintenance-mode .maintenance-panel {
+      display: block;
+    }
+
+    .footer {
+      max-width: 1180px;
+      margin: 40px auto 0;
+      text-align: center;
+      font-size: 12px;
+      color: #888;
+      font-weight: normal;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 14px;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .tree ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .tree-node {
+        padding: 0 8px;
+        text-align: center;
+      }
+
+      .tree-node::before {
+        display: none;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .twoway-panel { display: none; }
+    body[data-category="duo"] .radius-column { display: none; }
+    .content.maintenance-mode .twoway-panel { display: block; }
+    .twoway-sub { color: #665b55; margin: -6px 0 20px; }
+    .twoway-layout { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 28px; align-items: start; }
+    .rail-image { position: relative; max-width: 340px; margin: auto; }
+    .rail-image img { width: 100%; display: block; clip-path: inset(0 0 8% 0); }
+    .rail-image { margin-bottom: -8%; }
+    .rail-label { position: absolute; right: 1%; background: #fff; border: 1px solid #9a6547; border-radius: 5px; padding: 5px 8px; font-weight: bold; font-size: 14px; box-shadow: 0 1px 4px #0002; }
+    .rail-label::before { content: ''; position: absolute; width: 32px; right: 100%; top: 50%; border-top: 2px solid #9a6547; }
+    .rail-back { top: 26%; } .rail-front { top: 63%; }
+    .twoway-fields { display: grid; gap: 16px; }
+    .twoway-result { background: var(--category-soft); border: 1px solid var(--category-border); border-radius: 8px; padding: 18px; margin-top: 20px; }
+    .twoway-result p { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; }
+    .twoway-result .final { border-top: 1px solid var(--category-border); padding-top: 14px; font-size: 18px; }
+    .twoway-result .decision { font-size: 20px; font-weight: 800; }
+    .twoway-result .possible { color: #137333; } .twoway-result .impossible { color: #c62828; }
+    @media (max-width: 820px) { .twoway-layout { grid-template-columns: 1fr; } .rail-image { max-width: 280px; } }
+  </style>
+</head>
+<body data-category="double">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Product selection">
+      <div class="tree-title">D-Roll</div>
+      <nav class="language-links" aria-label="Language"><a href="../" lang="ko">한국어</a> <span aria-hidden="true"> | </span> <a href="./" lang="en" aria-current="page">English</a></nav>
+      <ul class="tree">
+        <li>
+          <span class="tree-branch">Products</span>
+          <ul>
+            <li><button type="button" class="tree-node active" data-category="double">Double Roll</button></li>
+            <li><button type="button" class="tree-node" data-category="duo">Duo Roll</button></li>
+            <li><button type="button" class="tree-node" data-category="twoWay">Two-Way</button></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content" id="contentArea">
+      <section class="panel calculator-panel">
+        <h1 id="categoryTitle">Double Roll Calculator</h1>
+        <div class="grid-2">
+          <div class="field">
+            <label for="height">Height H (cm)</label>
+            <input type="number" id="height" value="0" min="0" step="any" />
+          </div>
+          <div class="field">
+            <label>Tube diameter</label>
+            <input type="text" class="tube-fixed" value="30 mm" disabled />
+            <select id="tubeDiameter" class="tube-select" aria-label="Select tube diameter">
+              <option value="30">30 mm</option>
+              <option value="38">38 mm</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel calculator-panel">
+        <div class="grid-2">
+          <div class="field">
+            <label id="fabric1Label">Fabric 1</label>
+            <div class="group-wrap" id="group1Buttons">
+              <button type="button" class="group-btn active" data-group="Roll">Roll</button>
+              <button type="button" class="group-btn" data-group="Twins/Combi">Twins / Combi</button>
+            </div>
+            <select id="fabric1"></select>
+          </div>
+
+          <div class="field">
+            <label id="fabric2Label">Fabric 2</label>
+            <div class="group-wrap" id="group2Buttons">
+              <button type="button" class="group-btn active" data-group="Roll">Roll</button>
+              <button type="button" class="group-btn" data-group="Twins/Combi">Twins / Combi</button>
+            </div>
+            <select id="fabric2"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel calculator-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Group</th>
+                <th>Fabric</th>
+                <th>Thickness t</th>
+                <th>Height (cm)</th>
+                <th>Diameter D</th>
+                <th class="radius-column">Radius R</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="range-note" id="rangeNote">Production range: radius R &lt; 22mm</div>
+      </section>
+
+      <section class="panel twoway-panel">
+        <h1>Two-Way Calculator</h1>
+        <p class="twoway-sub">10% safety allowance · winding capacity</p>
+        <div class="twoway-layout">
+          <div class="rail-image">
+            <img src="../image1.png" alt="RS14 rail cross-section: rear fabric Ø72 above, front fabric Ø70 below" />
+            <span class="rail-label rail-back">Rear fabric (Ø72)</span>
+            <span class="rail-label rail-front">Front fabric (Ø70)</span>
+          </div>
+          <div class="twoway-fields">
+            <div class="field"><label for="twMode">Operation</label><select id="twMode"><option value="manual">Manual</option><option value="electric">Motorized</option></select></div>
+            <div class="field"><label for="twFront">Front fabric (Ø70)</label><select id="twFront"></select></div>
+            <div class="field"><label for="twBack">Rear fabric (Ø72)</label><select id="twBack"></select></div>
+            <div class="field"><label for="twHeight">Production height H (cm)</label><input id="twHeight" type="number" min="0" step="any" placeholder="e.g. 250" /></div>
+          </div>
+        </div>
+        <div class="table-wrap" aria-live="polite">
+          <table>
+            <thead><tr><th>Position</th><th>Fabric</th><th>Height (cm)</th><th>Diameter D</th><th>Maximum height (cm)</th><th>Result</th></tr></thead>
+            <tbody id="twTableBody"></tbody>
+          </table>
+        </div>
+        <div class="range-note">Production range<br>- Front fabric: Diameter D &lt; 70mm<br>- Rear fabric: Diameter D &lt; 72mm<br><br>- Decision based on maximum height with a 10% safety allowance</div>
+        <p>Overall maximum production height: <strong id="twFinalMax">-</strong></p>
+        <p class="range-note"><strong>Note:</strong> For manual products, a travel limit is supported up to a height of 600 cm. Above 600 cm, a limit cannot be set, but assembly without a limit is possible.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="twoway-data.js"></script>
+  <script>
+    const categories = {
+      double: "Double Roll Calculator",
+      duo: "Duo Roll Calculator",
+      twoWay: "Two-Way Calculator"
+    };
+
+    const rangeNotes = {
+      double: "Production range: radius R < 22mm",
+      duo: "Production range: diameter D < 56mm",
+      twoWay: ""
+    };
+
+    const fabricGroups = {
+      "Roll": [
+        { name: "Coral", t: 0.33 },
+        { name: "Halong Bay", t: 0.44 },
+        { name: "Polar night", t: 0.60 },
+        { name: "Glitter", t: 0.31 },
+        { name: "Renola Foam Blackout", t: 0.48 },
+        { name: "Rain", t: 0.34 },
+        { name: "Makalu Foam Blackout", t: 0.45 },
+        { name: "Mestia", t: 0.35 },
+        { name: "Mille Blackout", t: 0.58 },
+        { name: "Vivid", t: 0.38 },
+        { name: "Sunscreen 4TW", t: 0.75 },
+        { name: "Sunflat flame-retardant", t: 0.38 },
+        { name: "Eco Screen Foam Blackout", t: 0.72 },
+        { name: "Eco Flat", t: 0.38 },
+        { name: "Elvas", t: 0.30 },
+        { name: "Cherokee Foam Blackout", t: 0.61 },
+        { name: "Tahiti", t: 0.33 },
+        { name: "Trevi", t: 0.47 },
+        { name: "Marina Foam Blackout", t: 0.64 },
+        { name: "Ladena", t: 0.35 },
+        { name: "VGR Blackout", t: 0.41 },
+        { name: "Granada", t: 0.30 },
+        { name: "Grand", t: 0.48 },
+        { name: "Nouvelle Blackout", t: 0.27 },
+        { name: "Ramon", t: 0.35 },
+        { name: "Rex", t: 0.58 },
+        { name: "Mild", t: 0.35 },
+        { name: "Morea", t: 0.46 },
+        { name: "Salt Lake Blackout", t: 0.35 },
+        { name: "Cindy", t: 0.37 },
+        { name: "Sunscreen 3N1% (flame-retardant)", t: 0.68 },
+        { name: "Sunscreen 3N1% Metal", t: 0.68 },
+        { name: "Sunscreen 3N3% (flame-retardant)", t: 0.57 },
+        { name: "Sunscreen 3N3% Metal", t: 0.57 },
+        { name: "Sunscreen 4DP (1%)", t: 1.00 },
+        { name: "Sunscreen 4N3% (flame-retardant)", t: 0.77 },
+        { name: "Sunhill", t: 0.56 },
+        { name: "Ariji", t: 0.73 },
+        { name: "Eco Screen flame-retardant", t: 0.53 },
+        { name: "Excel Blackout", t: 0.28 },
+        { name: "Wellington Foam Blackout", t: 0.50 },
+        { name: "Jade", t: 0.78 },
+        { name: "County", t: 0.40 },
+        { name: "Capri", t: 0.50 },
+        { name: "Koska Foam Blackout", t: 0.50 },
+        { name: "Torino Blackout", t: 0.72 },
+        { name: "Pastel", t: 0.35 },
+        { name: "Heim", t: 0.86 },
+        { name: "Hatchland", t: 0.40 },
+        { name: "White Garden", t: 0.35 }
+      ],
+      "Twins/Combi": [
+        { name: "TWG GOLD", t: 0.35 },
+        { name: "Metal", t: 0.34 },
+        { name: "Amber", t: 0.27 },
+        { name: "Sparkle", t: 0.46 },
+        { name: "Acaba Ⅱ Blackout", t: 0.51 },
+        { name: "Alpine", t: 0.29 },
+        { name: "Belita", t: 0.48 },
+        { name: "Celestial", t: 0.32 },
+        { name: "Evere Blackout", t: 0.42 },
+        { name: "Daisy Blackout", t: 0.42 },
+        { name: "Delos Blackout", t: 0.49 },
+        { name: "Lento Blackout", t: 0.49 },
+        { name: "Louis", t: 0.35 },
+        { name: "Linen Blackout", t: 0.69 },
+        { name: "Malta", t: 0.37 },
+        { name: "Bailey", t: 0.29 },
+        { name: "Avis", t: 0.26 },
+        { name: "Camilla Blackout (flame-retardant)", t: 0.45 },
+        { name: "Timber Look View", t: 0.45 },
+        { name: "Parma Blackout", t: 0.49 },
+        { name: "Naomi Blackout", t: 0.62 },
+        { name: "Dublin", t: 0.34 },
+        { name: "Raffia Blackout", t: 0.50 },
+        { name: "Lydia Blackout", t: 0.44 },
+        { name: "Riviera", t: 0.28 },
+        { name: "Linen Zebra", t: 0.33 },
+        { name: "Monaco", t: 0.51 },
+        { name: "Morning", t: 0.25 },
+        { name: "Biar Blackout", t: 0.46 },
+        { name: "Bilbao Blackout", t: 0.67 },
+        { name: "Cezanne Blackout", t: 0.60 },
+        { name: "Adella Blackout", t: 0.43 },
+        { name: "Andorra Blackout", t: 0.42 },
+        { name: "Olive", t: 0.61 },
+        { name: "Karaman Blackout", t: 0.42 },
+        { name: "Krabi", t: 0.43 },
+        { name: "Timber Look", t: 0.45 },
+        { name: "Phoenix Blackout", t: 0.50 }
+      ]
+    };
+
+    const state = {
+      category: "double",
+      group1: "Roll",
+      group2: "Roll"
+    };
+
+    const contentAreaEl = document.getElementById("contentArea");
+    const categoryTitleEl = document.getElementById("categoryTitle");
+    const categoryButtons = document.querySelectorAll(".tree-node");
+    const heightEl = document.getElementById("height");
+    const tubeDiameterEl = document.getElementById("tubeDiameter");
+    const fabric1El = document.getElementById("fabric1");
+    const fabric2El = document.getElementById("fabric2");
+    const tableBodyEl = document.getElementById("tableBody");
+    const rangeNoteEl = document.getElementById("rangeNote");
+
+    function calcD(H, t, tubeDiameter) {
+      const d0 = tubeDiameter;
+      const a = 2 * Math.PI * d0;
+
+      const I = (
+        (-a + Math.sqrt((a * a) + (8 * Math.PI * H * t)))
+        / (2 * Math.PI * t)
+      );
+
+      return (2 * I * t) + d0;
+    }
+
+    function getTubeDiameter() {
+      return state.category === "duo" ? Number(tubeDiameterEl.value) : 30;
+    }
+
+    function getHeightForCalc(baseHeight, groupName) {
+      return groupName === "Twins/Combi" ? baseHeight * 2 : baseHeight;
+    }
+
+    function populateFabricSelect(groupName, selectEl, selectedIndex = 0) {
+      const items = fabricGroups[groupName] || [];
+      selectEl.innerHTML = "";
+
+      items.forEach((item, index) => {
+        const option = new Option(`${item.name} (t=${item.t})`, String(index));
+        selectEl.add(option);
+      });
+
+      if (items.length > 0) {
+        selectEl.value = String(Math.min(selectedIndex, items.length - 1));
+      }
+    }
+
+    function getSelectedFabric(groupName, selectEl) {
+      const items = fabricGroups[groupName] || [];
+      return items[Number(selectEl.value)] || items[0];
+    }
+
+    function getStatus(radius1, radius2) {
+      const standardLimit = state.category === "duo" ? 26 : 20;
+      const maxLimit = state.category === "duo" ? 28 : 22;
+
+      if (radius1 < standardLimit && radius2 < standardLimit) {
+        return {
+          text: "Possible",
+          className: "status-green"
+        };
+      }
+
+      const isWithinMax = state.category === "duo"
+        ? radius1 < maxLimit && radius2 < maxLimit
+        : radius1 <= maxLimit && radius2 <= maxLimit;
+
+      if (isWithinMax) {
+        return {
+          text: "Possible (high risk of fabric rubbing)",
+          className: "status-yellow"
+        };
+      }
+
+      return {
+        text: "Not possible",
+        className: "status-red"
+      };
+    }
+
+    function setCategory(category) {
+      state.category = category;
+      const isMaintenance = category === "twoWay";
+
+      document.body.dataset.category = category;
+      contentAreaEl.classList.toggle("maintenance-mode", isMaintenance);
+      categoryTitleEl.textContent = categories[category];
+      document.getElementById("fabric1Label").textContent = category === "duo" ? "Front fabric" : "Fabric 1";
+      document.getElementById("fabric2Label").textContent = category === "duo" ? "Rear fabric" : "Fabric 2";
+      document.title = categories[category];
+      rangeNoteEl.textContent = rangeNotes[category] || "";
+
+      categoryButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.category === category);
+      });
+
+      render();
+    }
+
+    function bindCategoryTree() {
+      categoryButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setCategory(button.dataset.category);
+        });
+      });
+    }
+
+    function bindGroupButtons(wrapperId, stateKey, selectEl) {
+      const wrapper = document.getElementById(wrapperId);
+      const buttons = wrapper.querySelectorAll(".group-btn");
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          state[stateKey] = button.dataset.group;
+
+          buttons.forEach((btn) => {
+            btn.classList.toggle("active", btn === button);
+          });
+
+          populateFabricSelect(state[stateKey], selectEl, 0);
+          render();
+        });
+      });
+    }
+
+    function render() {
+      if (state.category === "twoWay") {
+        tableBodyEl.innerHTML = "";
+        return;
+      }
+
+      const H = Number(heightEl.value);
+
+      if (!H || H <= 0) {
+        tableBodyEl.innerHTML = "";
+        return;
+      }
+
+      const tubeDiameter = getTubeDiameter();
+      const fabric1 = getSelectedFabric(state.group1, fabric1El);
+      const fabric2 = getSelectedFabric(state.group2, fabric2El);
+
+      if (!fabric1 || !fabric2) {
+        tableBodyEl.innerHTML = "";
+        return;
+      }
+
+      const calcH1 = getHeightForCalc(H * 10, state.group1);
+      const calcH2 = getHeightForCalc(H * 10, state.group2);
+      const displayH1 = H;
+      const displayH2 = H;
+      const D1 = calcD(calcH1, fabric1.t, tubeDiameter);
+      const D2 = calcD(calcH2, fabric2.t, tubeDiameter);
+      const R1 = D1 / 2;
+      const R2 = D2 / 2;
+      const status = getStatus(R1, R2);
+
+      tableBodyEl.innerHTML = `
+        <tr>
+          <td>${state.category === "duo" ? "Front fabric" : "Fabric 1"}</td>
+          <td>${state.group1}</td>
+          <td>${fabric1.name}</td>
+          <td>${fabric1.t}</td>
+          <td>${displayH1}</td>
+          <td>${D1.toFixed(2)}</td>
+          <td class="radius-column">${R1.toFixed(2)}</td>
+          <td rowspan="2" class="${status.className}">${status.text}</td>
+        </tr>
+        <tr>
+          <td>${state.category === "duo" ? "Rear fabric" : "Fabric 2"}</td>
+          <td>${state.group2}</td>
+          <td>${fabric2.name}</td>
+          <td>${fabric2.t}</td>
+          <td>${displayH2}</td>
+          <td>${D2.toFixed(2)}</td>
+          <td class="radius-column">${R2.toFixed(2)}</td>
+        </tr>
+      `;
+    }
+
+
+    const twMode = document.getElementById("twMode");
+    const twFront = document.getElementById("twFront");
+    const twBack = document.getElementById("twBack");
+    const twHeight = document.getElementById("twHeight");
+    const twTableBody = document.getElementById("twTableBody");
+    function updateTwoWayOptions() {
+      const items = twoWayData[twMode.value];
+      [twFront, twBack].forEach(select => {
+        const previous = select.value;
+        select.replaceChildren(...items.map((item, index) => new Option(item.name, String(index))));
+        if (previous !== "" && Number(previous) < items.length) select.value = previous;
+      });
+      renderTwoWay();
+    }
+    function renderTwoWay() {
+      const items = twoWayData[twMode.value];
+      const front = items[Number(twFront.value)].front;
+      const back = items[Number(twBack.value)].back;
+      const maxMm = Math.min(Math.round(front * 1000), Math.round(back * 1000));
+      document.getElementById("twFinalMax").textContent = `${(maxMm / 10).toFixed(0)} cm`;
+      const height = Number(twHeight.value);
+      const valid = twHeight.value !== "" && Number.isFinite(height) && height > 0;
+      const tube = twMode.value === "manual" ? 38 : 47;
+      const frontItem = items[Number(twFront.value)];
+      const backItem = items[Number(twBack.value)];
+      const diameter = item => Math.sqrt(tube * tube + 4 * height * 10 * item.thickness / Math.PI).toFixed(2) + " mm";
+      const status = !valid ? "Enter a height" : height * 10 <= maxMm ? "Possible" : "Not possible";
+      const statusClass = !valid ? "" : height * 10 <= maxMm ? "status-green" : "status-red";
+      twTableBody.replaceChildren();
+      [frontItem, backItem].forEach((item, index) => {
+        const row = twTableBody.insertRow();
+        [index === 0 ? "Front fabric" : "Rear fabric", item.name, valid ? `${height} cm` : "-", valid ? diameter(item) : "-", `${Math.round((index === 0 ? front : back) * 100)} cm`].forEach(value => { row.insertCell().textContent = value; });
+        if (index === 0) { const cell = row.insertCell(); cell.rowSpan = 2; cell.className = statusClass; cell.textContent = status; }
+      });
+    }
+    twMode.addEventListener("change", updateTwoWayOptions);
+    [twFront, twBack].forEach(select => select.addEventListener("change", renderTwoWay));
+    twHeight.addEventListener("input", renderTwoWay);
+    updateTwoWayOptions();
+
+    heightEl.addEventListener("input", render);
+    tubeDiameterEl.addEventListener("change", render);
+    fabric1El.addEventListener("change", render);
+    fabric2El.addEventListener("change", render);
+
+    populateFabricSelect(state.group1, fabric1El, 0);
+    populateFabricSelect(state.group2, fabric2El, 1);
+
+    if ((fabricGroups[state.group2] || []).length > 1) {
+      fabric2El.value = "1";
+    }
+
+    bindCategoryTree();
+    bindGroupButtons("group1Buttons", "group1", fabric1El);
+    bindGroupButtons("group2Buttons", "group2", fabric2El);
+    setCategory(state.category);
+  </script>
+
+  <div class="footer">
+    Presented by Dexter / Hansol-IMB
+  </div>
+</body>
+</html>

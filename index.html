@@ -79,6 +79,9 @@
       color: var(--category-accent-strong);
     }
 
+    .language-links { margin-bottom: 18px; font-size: 14px; }
+    .language-links a { color: #333; }
+    .language-links [aria-current="page"] { font-weight: 700; }
     .tree,
     .tree ul {
       margin: 0;
@@ -361,6 +364,7 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="분류 선택">
       <div class="tree-title">D-Roll</div>
+      <nav class="language-links" aria-label="Language"><a href="./" lang="ko" aria-current="page">한국어</a> <span aria-hidden="true"> | </span> <a href="en/" lang="en">English</a></nav>
       <ul class="tree">
         <li>
           <span class="tree-branch">제품 분류</span>
