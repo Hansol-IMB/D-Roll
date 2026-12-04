@@ -378,8 +378,8 @@
         <h1 id="categoryTitle">더블롤 제작 계산기</h1>
         <div class="grid-2">
           <div class="field">
-            <label for="height">높이 H (mm)</label>
-            <input type="number" id="height" value="0" min="0" step="1" />
+            <label for="height">높이 H (cm)</label>
+            <input type="number" id="height" value="0" min="0" step="any" />
           </div>
           <div class="field">
             <label>튜브 지름</label>
@@ -423,7 +423,7 @@
                 <th>그룹</th>
                 <th>원단명</th>
                 <th>두께 t</th>
-                <th>높이</th>
+                <th>높이 (cm)</th>
                 <th>지름 D</th>
                 <th class="radius-column">반지름 R</th>
                 <th>판정</th>
@@ -448,18 +448,18 @@
             <div class="field"><label for="twMode">작동 방식</label><select id="twMode"><option value="manual">수동</option><option value="electric">전동</option></select></div>
             <div class="field"><label for="twFront">앞 원단 선택 (Ø70)</label><select id="twFront"></select></div>
             <div class="field"><label for="twBack">뒤 원단 선택 (Ø72)</label><select id="twBack"></select></div>
-            <div class="field"><label for="twHeight">제작 높이 H (mm)</label><input id="twHeight" type="number" min="1" step="1" placeholder="예: 2500" /></div>
+            <div class="field"><label for="twHeight">제작 높이 H (cm)</label><input id="twHeight" type="number" min="0" step="any" placeholder="예: 250" /></div>
           </div>
         </div>
         <div class="table-wrap" aria-live="polite">
           <table>
-            <thead><tr><th>구분</th><th>원단명</th><th>높이</th><th>지름 D</th><th>최대 제작 높이</th><th>판정</th></tr></thead>
+            <thead><tr><th>구분</th><th>원단명</th><th>높이 (cm)</th><th>지름 D</th><th>최대 제작 높이 (cm)</th><th>판정</th></tr></thead>
             <tbody id="twTableBody"></tbody>
           </table>
         </div>
         <div class="range-note">제작 가능 범위<br>- 앞 원단: 지름 D &lt; 70mm<br>- 뒤 원단: 지름 D &lt; 72mm<br><br>- 판정 기준: 안전 여유 10%를 적용한 최대 높이</div>
         <p>최종 최대 제작 가능 높이: <strong id="twFinalMax">-</strong></p>
-        <p class="range-note"><strong>주의사항:</strong> 수동 제품은 높이 최대 6m까지 리미트를 지원합니다. 6m를 초과하면 리미트를 설정할 수 없으며, 리미트 없이 조립은 가능합니다.</p>
+        <p class="range-note"><strong>주의사항:</strong> 수동 제품은 높이 최대 600cm까지 리미트를 지원합니다. 600cm를 초과하면 리미트를 설정할 수 없으며, 리미트 없이 조립은 가능합니다.</p>
       </section>
     </main>
   </div>
@@ -723,8 +723,8 @@
         return;
       }
 
-      const calcH1 = getHeightForCalc(H, state.group1);
-      const calcH2 = getHeightForCalc(H, state.group2);
+      const calcH1 = getHeightForCalc(H * 10, state.group1);
+      const calcH2 = getHeightForCalc(H * 10, state.group2);
       const displayH1 = H;
       const displayH2 = H;
       const D1 = calcD(calcH1, fabric1.t, tubeDiameter);
@@ -776,19 +776,19 @@
       const front = items[Number(twFront.value)].front;
       const back = items[Number(twBack.value)].back;
       const maxMm = Math.min(Math.round(front * 1000), Math.round(back * 1000));
-      document.getElementById("twFinalMax").textContent = `${(maxMm / 1000).toFixed(2)} m`;
+      document.getElementById("twFinalMax").textContent = `${(maxMm / 10).toFixed(0)} cm`;
       const height = Number(twHeight.value);
       const valid = twHeight.value !== "" && Number.isFinite(height) && height > 0;
       const tube = twMode.value === "manual" ? 38 : 47;
       const frontItem = items[Number(twFront.value)];
       const backItem = items[Number(twBack.value)];
-      const diameter = item => Math.sqrt(tube * tube + 4 * height * item.thickness / Math.PI).toFixed(2) + " mm";
-      const status = !valid ? "높이를 입력해 주세요" : height <= maxMm ? "제작 가능" : "제작 불가";
-      const statusClass = !valid ? "" : height <= maxMm ? "status-green" : "status-red";
+      const diameter = item => Math.sqrt(tube * tube + 4 * height * 10 * item.thickness / Math.PI).toFixed(2) + " mm";
+      const status = !valid ? "높이를 입력해 주세요" : height * 10 <= maxMm ? "제작 가능" : "제작 불가";
+      const statusClass = !valid ? "" : height * 10 <= maxMm ? "status-green" : "status-red";
       twTableBody.replaceChildren();
       [frontItem, backItem].forEach((item, index) => {
         const row = twTableBody.insertRow();
-        [index === 0 ? "앞 원단" : "뒤 원단", item.name, valid ? `${height} mm` : "-", valid ? diameter(item) : "-", `${(index === 0 ? front : back).toFixed(2)} m`].forEach(value => { row.insertCell().textContent = value; });
+        [index === 0 ? "앞 원단" : "뒤 원단", item.name, valid ? `${height} cm` : "-", valid ? diameter(item) : "-", `${Math.round((index === 0 ? front : back) * 100)} cm`].forEach(value => { row.insertCell().textContent = value; });
         if (index === 0) { const cell = row.insertCell(); cell.rowSpan = 2; cell.className = statusClass; cell.textContent = status; }
       });
     }
