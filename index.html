@@ -338,11 +338,13 @@
     }
 
     .twoway-panel { display: none; }
+    body[data-category="duo"] .radius-column { display: none; }
     .content.maintenance-mode .twoway-panel { display: block; }
     .twoway-sub { color: #665b55; margin: -6px 0 20px; }
     .twoway-layout { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 28px; align-items: start; }
     .rail-image { position: relative; max-width: 340px; margin: auto; }
-    .rail-image img { width: 100%; display: block; }
+    .rail-image img { width: 100%; display: block; clip-path: inset(0 0 8% 0); }
+    .rail-image { margin-bottom: -8%; }
     .rail-label { position: absolute; right: 1%; background: #fff; border: 1px solid #9a6547; border-radius: 5px; padding: 5px 8px; font-weight: bold; font-size: 14px; box-shadow: 0 1px 4px #0002; }
     .rail-label::before { content: ''; position: absolute; width: 32px; right: 100%; top: 50%; border-top: 2px solid #9a6547; }
     .rail-back { top: 26%; } .rail-front { top: 63%; }
@@ -393,7 +395,7 @@
       <section class="panel calculator-panel">
         <div class="grid-2">
           <div class="field">
-            <label>원단1 선택</label>
+            <label id="fabric1Label">원단1 선택</label>
             <div class="group-wrap" id="group1Buttons">
               <button type="button" class="group-btn active" data-group="롤">롤</button>
               <button type="button" class="group-btn" data-group="트윈스/콤비">트윈스 / 콤비</button>
@@ -402,7 +404,7 @@
           </div>
 
           <div class="field">
-            <label>원단2 선택</label>
+            <label id="fabric2Label">원단2 선택</label>
             <div class="group-wrap" id="group2Buttons">
               <button type="button" class="group-btn active" data-group="롤">롤</button>
               <button type="button" class="group-btn" data-group="트윈스/콤비">트윈스 / 콤비</button>
@@ -423,7 +425,7 @@
                 <th>두께 t</th>
                 <th>높이</th>
                 <th>지름 D</th>
-                <th>반지름 R</th>
+                <th class="radius-column">반지름 R</th>
                 <th>판정</th>
               </tr>
             </thead>
@@ -449,12 +451,14 @@
             <div class="field"><label for="twHeight">제작 높이 H (mm)</label><input id="twHeight" type="number" min="1" step="1" placeholder="예: 2500" /></div>
           </div>
         </div>
-        <div class="twoway-result" aria-live="polite">
-          <p><span>앞 원단 최대 높이</span><strong id="twFrontMax">-</strong></p>
-          <p><span>뒤 원단 최대 높이</span><strong id="twBackMax">-</strong></p>
-          <p class="final"><span>최종 최대 제작 가능 높이</span><strong id="twFinalMax">-</strong></p>
-          <p class="decision"><span>제작 가능 여부</span><strong id="twDecision">높이를 입력해 주세요</strong></p>
+        <div class="table-wrap" aria-live="polite">
+          <table>
+            <thead><tr><th>구분</th><th>원단명</th><th>높이</th><th>지름 D</th><th>최대 제작 높이</th><th>판정</th></tr></thead>
+            <tbody id="twTableBody"></tbody>
+          </table>
         </div>
+        <div class="range-note">제작 가능 범위: 앞 원단 지름 D &lt; 70mm / 뒤 원단 지름 D &lt; 72mm (판정은 안전 여유 10%를 적용한 최대 높이 기준)</div>
+        <p>최종 최대 제작 가능 높이: <strong id="twFinalMax">-</strong></p>
       </section>
     </main>
   </div>
@@ -469,7 +473,7 @@
 
     const rangeNotes = {
       double: "제작가능 범위 : 반지름 R < 22mm",
-      duo: "제작가능 범위 : 반지름 R < 28mm",
+      duo: "제작가능 범위 : 지름 D < 56mm",
       twoWay: ""
     };
 
@@ -658,6 +662,8 @@
       document.body.dataset.category = category;
       contentAreaEl.classList.toggle("maintenance-mode", isMaintenance);
       categoryTitleEl.textContent = categories[category];
+      document.getElementById("fabric1Label").textContent = category === "duo" ? "앞 원단 선택" : "원단1 선택";
+      document.getElementById("fabric2Label").textContent = category === "duo" ? "뒤 원단 선택" : "원단2 선택";
       document.title = categories[category];
       rangeNoteEl.textContent = rangeNotes[category] || "";
 
@@ -728,23 +734,23 @@
 
       tableBodyEl.innerHTML = `
         <tr>
-          <td>원단1</td>
+          <td>${state.category === "duo" ? "앞 원단" : "원단1"}</td>
           <td>${state.group1}</td>
           <td>${fabric1.name}</td>
           <td>${fabric1.t}</td>
           <td>${displayH1}</td>
           <td>${D1.toFixed(2)}</td>
-          <td>${R1.toFixed(2)}</td>
+          <td class="radius-column">${R1.toFixed(2)}</td>
           <td rowspan="2" class="${status.className}">${status.text}</td>
         </tr>
         <tr>
-          <td>원단2</td>
+          <td>${state.category === "duo" ? "뒤 원단" : "원단2"}</td>
           <td>${state.group2}</td>
           <td>${fabric2.name}</td>
           <td>${fabric2.t}</td>
           <td>${displayH2}</td>
           <td>${D2.toFixed(2)}</td>
-          <td>${R2.toFixed(2)}</td>
+          <td class="radius-column">${R2.toFixed(2)}</td>
         </tr>
       `;
     }
@@ -754,7 +760,7 @@
     const twFront = document.getElementById("twFront");
     const twBack = document.getElementById("twBack");
     const twHeight = document.getElementById("twHeight");
-    const twDecision = document.getElementById("twDecision");
+    const twTableBody = document.getElementById("twTableBody");
     function updateTwoWayOptions() {
       const items = twoWayData[twMode.value];
       [twFront, twBack].forEach(select => {
@@ -769,18 +775,21 @@
       const front = items[Number(twFront.value)].front;
       const back = items[Number(twBack.value)].back;
       const maxMm = Math.min(Math.round(front * 1000), Math.round(back * 1000));
-      document.getElementById("twFrontMax").textContent = `${front.toFixed(2)} m`;
-      document.getElementById("twBackMax").textContent = `${back.toFixed(2)} m`;
       document.getElementById("twFinalMax").textContent = `${(maxMm / 1000).toFixed(2)} m`;
       const height = Number(twHeight.value);
-      twDecision.className = "";
-      if (!twHeight.value || !Number.isFinite(height) || height <= 0) {
-        twDecision.textContent = "높이를 입력해 주세요";
-      } else {
-        const possible = height <= maxMm;
-        twDecision.textContent = possible ? "제작 가능" : "제작 불가";
-        twDecision.className = possible ? "possible" : "impossible";
-      }
+      const valid = twHeight.value !== "" && Number.isFinite(height) && height > 0;
+      const tube = twMode.value === "manual" ? 38 : 47;
+      const frontItem = items[Number(twFront.value)];
+      const backItem = items[Number(twBack.value)];
+      const diameter = item => Math.sqrt(tube * tube + 4 * height * item.thickness / Math.PI).toFixed(2) + " mm";
+      const status = !valid ? "높이를 입력해 주세요" : height <= maxMm ? "제작 가능" : "제작 불가";
+      const statusClass = !valid ? "" : height <= maxMm ? "status-green" : "status-red";
+      twTableBody.replaceChildren();
+      [frontItem, backItem].forEach((item, index) => {
+        const row = twTableBody.insertRow();
+        [index === 0 ? "앞 원단" : "뒤 원단", item.name, valid ? `${height} mm` : "-", valid ? diameter(item) : "-", `${(index === 0 ? front : back).toFixed(2)} m`].forEach(value => { row.insertCell().textContent = value; });
+        if (index === 0) { const cell = row.insertCell(); cell.rowSpan = 2; cell.className = statusClass; cell.textContent = status; }
+      });
     }
     twMode.addEventListener("change", updateTwoWayOptions);
     [twFront, twBack].forEach(select => select.addEventListener("change", renderTwoWay));
