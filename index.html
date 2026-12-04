@@ -336,6 +336,23 @@
         grid-template-columns: 1fr;
       }
     }
+
+    .twoway-panel { display: none; }
+    .content.maintenance-mode .twoway-panel { display: block; }
+    .twoway-sub { color: #665b55; margin: -6px 0 20px; }
+    .twoway-layout { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 28px; align-items: start; }
+    .rail-image { position: relative; max-width: 340px; margin: auto; }
+    .rail-image img { width: 100%; display: block; }
+    .rail-label { position: absolute; right: 1%; background: #fff; border: 1px solid #9a6547; border-radius: 5px; padding: 5px 8px; font-weight: bold; font-size: 14px; box-shadow: 0 1px 4px #0002; }
+    .rail-label::before { content: ''; position: absolute; width: 32px; right: 100%; top: 50%; border-top: 2px solid #9a6547; }
+    .rail-back { top: 26%; } .rail-front { top: 63%; }
+    .twoway-fields { display: grid; gap: 16px; }
+    .twoway-result { background: var(--category-soft); border: 1px solid var(--category-border); border-radius: 8px; padding: 18px; margin-top: 20px; }
+    .twoway-result p { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; }
+    .twoway-result .final { border-top: 1px solid var(--category-border); padding-top: 14px; font-size: 18px; }
+    .twoway-result .decision { font-size: 20px; font-weight: 800; }
+    .twoway-result .possible { color: #137333; } .twoway-result .impossible { color: #c62828; }
+    @media (max-width: 820px) { .twoway-layout { grid-template-columns: 1fr; } .rail-image { max-width: 280px; } }
   </style>
 </head>
 <body data-category="double">
@@ -416,18 +433,38 @@
         <div class="range-note" id="rangeNote">제작가능 범위 : 반지름 R &lt; 22mm</div>
       </section>
 
-      <section class="panel maintenance-panel" id="maintenancePanel">
-        <h1 class="maintenance-title">점검중</h1>
-        <p class="maintenance-message">투웨이 계산기는 아직 제작 중입니다.</p>
+      <section class="panel twoway-panel">
+        <h1>투웨이 제작 계산기</h1>
+        <p class="twoway-sub">안전 여유 10% 적용 · 권취 기준</p>
+        <div class="twoway-layout">
+          <div class="rail-image">
+            <img src="image1.png" alt="RS14 레일 단면: 위쪽 뒤 원단 Ø72, 아래쪽 앞 원단 Ø70" />
+            <span class="rail-label rail-back">뒤 원단 (Ø72)</span>
+            <span class="rail-label rail-front">앞 원단 (Ø70)</span>
+          </div>
+          <div class="twoway-fields">
+            <div class="field"><label for="twMode">작동 방식</label><select id="twMode"><option value="manual">수동</option><option value="electric">전동</option></select></div>
+            <div class="field"><label for="twFront">앞 원단 선택 (Ø70)</label><select id="twFront"></select></div>
+            <div class="field"><label for="twBack">뒤 원단 선택 (Ø72)</label><select id="twBack"></select></div>
+            <div class="field"><label for="twHeight">제작 높이 H (mm)</label><input id="twHeight" type="number" min="1" step="1" placeholder="예: 2500" /></div>
+          </div>
+        </div>
+        <div class="twoway-result" aria-live="polite">
+          <p><span>앞 원단 최대 높이</span><strong id="twFrontMax">-</strong></p>
+          <p><span>뒤 원단 최대 높이</span><strong id="twBackMax">-</strong></p>
+          <p class="final"><span>최종 최대 제작 가능 높이</span><strong id="twFinalMax">-</strong></p>
+          <p class="decision"><span>제작 가능 여부</span><strong id="twDecision">높이를 입력해 주세요</strong></p>
+        </div>
       </section>
     </main>
   </div>
 
+  <script src="twoway-data.js"></script>
   <script>
     const categories = {
       double: "더블롤 제작 계산기",
       duo: "듀오롤 제작 계산기",
-      twoWay: "투웨이 점검중"
+      twoWay: "투웨이 제작 계산기"
     };
 
     const rangeNotes = {
@@ -711,6 +748,44 @@
         </tr>
       `;
     }
+
+
+    const twMode = document.getElementById("twMode");
+    const twFront = document.getElementById("twFront");
+    const twBack = document.getElementById("twBack");
+    const twHeight = document.getElementById("twHeight");
+    const twDecision = document.getElementById("twDecision");
+    function updateTwoWayOptions() {
+      const items = twoWayData[twMode.value];
+      [twFront, twBack].forEach(select => {
+        const previous = select.value;
+        select.replaceChildren(...items.map((item, index) => new Option(item.name, String(index))));
+        if (previous !== "" && Number(previous) < items.length) select.value = previous;
+      });
+      renderTwoWay();
+    }
+    function renderTwoWay() {
+      const items = twoWayData[twMode.value];
+      const front = items[Number(twFront.value)].front;
+      const back = items[Number(twBack.value)].back;
+      const maxMm = Math.min(Math.round(front * 1000), Math.round(back * 1000));
+      document.getElementById("twFrontMax").textContent = `${front.toFixed(2)} m`;
+      document.getElementById("twBackMax").textContent = `${back.toFixed(2)} m`;
+      document.getElementById("twFinalMax").textContent = `${(maxMm / 1000).toFixed(2)} m`;
+      const height = Number(twHeight.value);
+      twDecision.className = "";
+      if (!twHeight.value || !Number.isFinite(height) || height <= 0) {
+        twDecision.textContent = "높이를 입력해 주세요";
+      } else {
+        const possible = height <= maxMm;
+        twDecision.textContent = possible ? "제작 가능" : "제작 불가";
+        twDecision.className = possible ? "possible" : "impossible";
+      }
+    }
+    twMode.addEventListener("change", updateTwoWayOptions);
+    [twFront, twBack].forEach(select => select.addEventListener("change", renderTwoWay));
+    twHeight.addEventListener("input", renderTwoWay);
+    updateTwoWayOptions();
 
     heightEl.addEventListener("input", render);
     tubeDiameterEl.addEventListener("change", render);
